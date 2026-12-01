@@ -23,7 +23,6 @@ function resize() {
   ctx.setTransform(s * d, 0, 0, s * d, 0, 0);
 }
 addEventListener('resize', resize); resize();
-
 // ===================== DATA =====================
 const BASES = [
   { id: 'milk',   name: 'Trà sữa',   color: '#c9844a', light: '#e8b07a', unlock: 1, base: true },
@@ -43,14 +42,14 @@ const TOPS = [
 ];
 const ALL = {}; [...BASES, ...TOPS].forEach(i => ALL[i.id] = i);
 const ANIMALS = [
-  { id: 'duck',  fur: '#fffdf6', cloth: '#9ccf7a' },
-  { id: 'shiba', name: 'Nâu', fur: '#e39a58', cloth: '#f3efe6', scarf: '#9fcf7f' },
-  { id: 'bunny', fur: '#f9c3d1', cloth: '#fff3ea', scarf: '#d2a97f' },
-  { id: 'cat',   name: 'Min', fur: '#b4b4c4', cloth: '#7fa7d9' },
-  { id: 'bear',  fur: '#b98256', cloth: '#e9876f' },
-  { id: 'frog',  fur: '#93d07a', cloth: '#f2d36b' },
-  { id: 'panda', fur: '#fffdf8', cloth: '#f39ab0' },
-  { id: 'pig',   fur: '#f7b7ab', cloth: '#8ccfd6', scarf: '#f6e27a' }
+  { id: 'duck',  fur: '#fffdf6' },
+  { id: 'shiba', name: 'Nâu', fur: '#e39a58' },
+  { id: 'bunny', fur: '#f9c3d1' },
+  { id: 'cat',   name: 'Min', fur: '#b4b4c4' },
+  { id: 'bear',  fur: '#b98256' },
+  { id: 'frog',  fur: '#93d07a' },
+  { id: 'panda', fur: '#fffdf8' },
+  { id: 'pig',   fur: '#f7b7ab' }
 ];
 const UP = {
   patience: { name: 'Ghế sofa êm',  desc: 'Khách chờ lâu hơn +15%', base: 150 },
@@ -58,8 +57,7 @@ const UP = {
   bell:     { name: 'Chuông cửa',   desc: 'Khách đến nhanh hơn',     base: 120 },
   decor:    { name: 'Trang trí quán', desc: 'Đổi toàn bộ giao diện quán', base: 300 }
 };
-const SLOTX = [95, 270, 445], DAY_LEN = 120, MAX_UP = 3;
-
+const SLOTX = [95, 270, 445], DAY_LEN = 120, MAX_UP = 3, CUST_Y = 508;
 // ===================== THEMES (theo cấp Trang trí quán) =====================
 const THEMES = [
   { name: 'Quán Gỗ Ấm', page: '#3b2418', wall: ['#93542f', '#c27c4d'], sky: ['#fde9d0', '#f2c69c'], cloud: 'rgba(255,255,255,.6)',
@@ -80,20 +78,17 @@ const THEMES = [
     bins: ['#2a2556', '#15123a'], binRim: '#e2c06a', hud: 'rgba(40,32,90,.92)' }
 ];
 const TH = () => THEMES[Math.min(S.up.decor || 0, 3)];
-
 const DOTS = [];
 for (let gy = -3; gy <= 3; gy++) for (let gx = -3; gx <= 3; gx++) {
   const px = gx * 0.36 + ((gy & 1) ? 0.18 : 0), py = gy * 0.31;
   if (px * px + py * py < 0.62) DOTS.push([px, py, Math.sin(gx * 12.9 + gy * 78.2) * 3]);
 }
-
 // ===================== SAVE =====================
 const DEF = { coins: 0, gems: 0, stars: 0, level: 1, exp: 0, day: 1, up: { patience: 0, price: 0, bell: 0, decor: 0 } };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('bobaPetShop') || '{}')); S.up = Object.assign({}, DEF.up, S.up || {}); for (const k in S.up) S.up[k] = Math.min(S.up[k], 3); }
 catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
 function save() { try { localStorage.setItem('bobaPetShop', JSON.stringify(S)); } catch (e) {} }
-
 // ===================== AUDIO =====================
 let AC = null;
 function snd(f, d = 0.08, type = 'sine', v = 0.08, slide = 0) {
@@ -114,7 +109,6 @@ const SFX = {
   lvl:  () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, 0.16, 'triangle', 0.08), i * 110)),
   bell: () => { snd(1568, 0.35, 'sine', 0.04); setTimeout(() => snd(1318, 0.35, 'sine', 0.04), 120); }
 };
-
 // ===================== HELPERS =====================
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -148,7 +142,6 @@ function starPath(x, y, r1, r2, n = 5) {
   for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / n; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
   ctx.closePath();
 }
-
 // ===================== GAME STATE =====================
 let mode = 'title', shopReturn = 'play', R, customers, cup, parts = [], banner = null, drag = null, btns = [], binPulse = {}, T = 0;
 function newDay() {
@@ -160,7 +153,6 @@ newDay();
   slot: i, x: SLOTX[i], animal: ANIMALS.find(a => a.id === id), order: [{ base: 'thai', tops: ['pearl'] }, { base: 'matcha', tops: ['taroball', 'ice'] }, { base: 'milk', tops: ['pudding', 'pop'] }][i],
   p: [8, 6, 4][i], maxP: 10, state: 'wait', t: 1, mood: 'normal', moodT: 0, blinkT: 1 + i, cup: null
 });
-
 const need = () => S.level * 60;
 const unlockedBases = () => BASES.filter(b => b.unlock <= S.level);
 const unlockedTops = () => TOPS.filter(b => b.unlock <= S.level);
@@ -225,13 +217,11 @@ function addIngredient(ing) {
   parts.push({ type: 'fly', sx: p.x, sy: p.y, x: p.x, y: p.y, t: 0, dur: 0.3, ing, life: 1, max: 1 });
 }
 function endDay() { mode = 'summary'; S.day++; save(); }
-
 // ===================== PARTICLES =====================
 function addText(x, y, str, color, size = 26) { parts.push({ type: 'text', x, y, vy: -45, life: 1.4, max: 1.4, str, color, size }); }
 function burst(x, y, type, n) {
   for (let i = 0; i < n; i++) parts.push({ type, x, y, vx: (Math.random() - 0.5) * 240, vy: -140 - Math.random() * 160, life: 1, max: 1, rot: Math.random() * 6 });
 }
-
 // ===================== UPDATE =====================
 function update(dt) {
   T += dt;
@@ -245,7 +235,6 @@ function update(dt) {
   parts = parts.filter(p => p.life > 0);
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
   if (mode !== 'play') return;
-
   if (R.time > 0) {
     R.time -= dt;
     if (R.time <= 0) { R.time = 0; banner = { t: 2.5, title: 'HẾT GIỜ!', sub: 'Phục vụ nốt khách cuối nhé' }; SFX.bell(); }
@@ -269,7 +258,6 @@ function update(dt) {
   });
   if (R.time <= 0 && customers.every(c => !c)) endDay();
 }
-
 // ===================== DRAW: ANIMALS =====================
 function eyes(x, y, dx, mood, blink, col = OL) {
   for (const s of [-1, 1]) {
@@ -298,16 +286,46 @@ function ear(x1, y1, x2, y2, x3, y3, fill, inner) {
     ctx.fillStyle = inner; ctx.fill();
   }
 }
+// ---- Áo con ếch xanh ----
+const SHIRT = '#b7dc5a', SHIRT_D = '#4f7d22';
+function shirtFrog(px, py) {
+  ellipse(px, py + 4, 15, 10); fillStroke('#93c847', 2, SHIRT_D);
+  for (const s of [-1, 1]) {
+    circle(px + s * 8, py - 5, 6.5); fillStroke('#93c847', 2, SHIRT_D);
+    circle(px + s * 8, py - 5, 3.6); ctx.fillStyle = '#fff'; ctx.fill();
+    circle(px + s * 8, py - 5, 1.6); ctx.fillStyle = '#2e3a1a'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(px, py + 3, 6, 0.2, Math.PI - 0.2); ctx.lineWidth = 1.8; ctx.strokeStyle = SHIRT_D; ctx.stroke();
+  for (const s of [-1, 1]) { circle(px + s * 9, py + 6, 2.4); ctx.fillStyle = 'rgba(255,140,160,.7)'; ctx.fill(); }
+}
+function shirtBlob(px, py, rot) { ellipse(px, py, 9, 12, rot); fillStroke('#ffffff', 1.8, SHIRT_D); }
+function drawFrogShirt(x, y) {
+  const bx = x - 58, by = y + 38, bw = 116, bh = 130;
+  rr(bx, by, bw, bh, 46); fillStroke(SHIRT, 5);
+  ctx.save(); rr(bx, by, bw, bh, 46); ctx.clip();
+  // shading
+  const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(60,90,20,.15)');
+  ctx.fillStyle = g; ctx.fillRect(bx, by, bw, bh);
+  [[-36, 58, 0], [8, 56, 1], [40, 82, 0], [-22, 92, 1], [18, 112, 0], [-44, 124, 1], [46, 134, 1], [-8, 146, 0]].forEach(([dx, dy, k], i) => {
+    if (k) shirtBlob(x + dx, y + dy, i * 0.7); else shirtFrog(x + dx, y + dy);
+  });
+  ctx.restore();
+  rr(bx, by, bw, bh, 46); ctx.lineWidth = 5; ctx.strokeStyle = OL; ctx.stroke();
+}
+function drawCollar(x, y) {
+  // cổ áo bo trắng dưới cằm
+  ctx.beginPath(); ctx.ellipse(x, y + 46, 50, 16, 0, Math.PI * 0.12, Math.PI * 0.88);
+  ctx.lineCap = 'round'; ctx.lineWidth = 15; ctx.strokeStyle = OL; ctx.stroke();
+  ctx.lineWidth = 10; ctx.strokeStyle = '#fbfbf4'; ctx.stroke();
+  for (let a = 0.18; a < 0.85; a += 0.06) {
+    const t = Math.PI * a, cx = x + Math.cos(t) * 50, cy = y + 46 + Math.sin(t) * 16;
+    line(cx, cy - 3, cx + Math.cos(t) * 0.1, cy + 3, 1.3, 'rgba(150,150,140,.6)');
+  }
+}
 function drawAnimal(a, x, y, mood, blink) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const F = a.fur;
-  rr(x - 58, y + 38, 116, 130, 46); fillStroke(a.cloth, 5);
-  if (a.id === 'bunny' || a.id === 'duck') { rr(x - 30, y + 70, 60, 70, 12); fillStroke(a.id === 'bunny' ? '#f4a3a3' : '#fff6e4', 3); }
-  if (a.scarf) {
-    rr(x - 54, y + 34, 108, 24, 12); fillStroke(a.scarf, 4);
-    if (a.id === 'bunny') for (let i = -40; i <= 40; i += 16) line(x + i, y + 37, x + i, y + 55, 2, 'rgba(120,70,40,.35)');
-    rr(x + 18, y + 48, 18, 34, 7); fillStroke(a.scarf, 4);
-  }
+  drawFrogShirt(x, y);
   switch (a.id) {
     case 'duck':
       ctx.beginPath(); ctx.moveTo(x + 2, y - 55); ctx.quadraticCurveTo(x + 2, y - 70, x + 10, y - 77); ctx.lineWidth = 4; ctx.strokeStyle = OL; ctx.stroke();
@@ -341,6 +359,9 @@ function drawAnimal(a, x, y, mood, blink) {
       ear(x - 54, y - 14, x - 48, y - 76, x - 10, y - 50, F, '#f4b6c2');
       ear(x + 54, y - 14, x + 48, y - 76, x + 10, y - 50, F, '#f4b6c2');
       ellipse(x, y, 68, 57); fillStroke(F, 5);
+      ctx.save(); ellipse(x, y, 65, 54); ctx.clip();
+      ellipse(x, y + 34, 40, 26); ctx.fillStyle = '#f7f6f2'; ctx.fill();
+      ctx.restore();
       [-12, 0, 12].forEach(d => line(x + d, y - 52, x + d, y - 38, 4, '#8a8a9e'));
       eyes(x, y - 4, 25, mood, blink); cheeks(x, y + 12, 44);
       ctx.beginPath(); ctx.moveTo(x - 6, y + 9); ctx.lineTo(x + 6, y + 9); ctx.lineTo(x, y + 15); ctx.closePath(); fillStroke('#f08aa0', 2);
@@ -379,6 +400,7 @@ function drawAnimal(a, x, y, mood, blink) {
       mouth(x, y + 36, mood);
       break;
   }
+  drawCollar(x, y);
   if (mood === 'worried') {
     ctx.beginPath(); ctx.moveTo(x + 58, y - 44); ctx.quadraticCurveTo(x + 48, y - 26, x + 58, y - 22); ctx.quadraticCurveTo(x + 68, y - 26, x + 58, y - 44);
     fillStroke('#8fd3ff', 3);
@@ -389,7 +411,6 @@ function drawAnimal(a, x, y, mood, blink) {
     ctx.restore();
   }
 }
-
 // ===================== DRAW: CUPS & ICONS =====================
 function drawLayer(t, x, y, tw, lh, s) {
   if (t.kind === 'pud') {
@@ -477,13 +498,11 @@ function drawIcon(ing, x, y, r) {
   ctx.restore();
   circle(x, y, r); ctx.lineWidth = 4; ctx.strokeStyle = OL; ctx.stroke();
 }
-
 // ===================== DRAW: SCENE =====================
 function drawBG() {
   const th = TH(), lv = S.up.decor || 0;
   let g = ctx.createLinearGradient(0, 0, 0, 620); g.addColorStop(0, th.wall[0]); g.addColorStop(1, th.wall[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 620);
-  // wall pattern
   if (lv === 1) { ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 175; y < 600; y += 40) for (let x = (y / 40 % 2) * 20 + 8; x < W; x += 40) { heartPath(x, y, 5); ctx.fill(); } }
   if (lv === 2) { for (let x = 0; x < W; x += 36) { ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x, 156, 18, 470); } }
   if (lv === 3) { ctx.fillStyle = 'rgba(226,192,106,.18)'; for (let y = 180; y < 600; y += 44) for (let x = (y / 44 % 2) * 22 + 10; x < W; x += 44) { starPath(x, y, 6, 2.5, 4); ctx.fill(); } }
@@ -496,7 +515,6 @@ function drawBG() {
     circle(420, 215, 28); ctx.fillStyle = '#fff4c4'; ctx.fill(); circle(432, 207, 24); ctx.fillStyle = th.sky[0]; ctx.fill();
   } else if (lv === 2) {
     circle(110, 215, 30); ctx.fillStyle = '#fff3a0'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,230,120,.7)'; ctx.lineWidth = 4;
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + T * 0.3; line(110 + Math.cos(a) * 38, 215 + Math.sin(a) * 38, 110 + Math.cos(a) * 48, 215 + Math.sin(a) * 48, 4, 'rgba(255,220,100,.7)'); }
   } else if (lv === 1) {
     circle(270, 330, 70); ctx.fillStyle = 'rgba(255,200,150,.6)'; ctx.fill();
@@ -520,7 +538,6 @@ function drawBG() {
   ctx.lineWidth = 14; ctx.strokeStyle = th.frame; ctx.strokeRect(wx, wy, ww, wh);
   if (lv === 3) { ctx.lineWidth = 3; ctx.strokeStyle = '#fff1b8'; ctx.strokeRect(wx - 5, wy - 5, ww + 10, wh + 10); }
   rr(wx - 16, wy + wh - 4, ww + 32, 18, 6); fillStroke(th.sill, 3, lv === 3 ? '#8a6a20' : 'rgba(60,30,15,.5)');
-  // ceiling
   ctx.fillStyle = th.ceil; ctx.fillRect(0, 0, W, 18);
   for (let x = 30; x < W; x += 120) { ctx.fillStyle = th.beam; ctx.fillRect(x, 0, 16, 150); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x + 12, 0, 4, 150); }
   ctx.fillStyle = th.beam; ctx.fillRect(0, 142, W, 14);
@@ -531,28 +548,23 @@ function drawDecor(lv) {
   if (lv === 0) {
     [[20, 160], [520, 160]].forEach(([x, y]) => { for (let i = 0; i < 5; i++) { ellipse(x + Math.sin(i * 2 + T) * 2, y + i * 14, 9, 6, i); fillStroke(i % 2 ? '#8fc46a' : '#7ab356', 2); } });
   } else if (lv === 1) {
-    // bunting
     ctx.beginPath(); ctx.moveTo(0, 158); ctx.quadraticCurveTo(270, 200, W, 158); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
     const cols = ['#ff8fb1', '#ffe08a', '#a9e4ff', '#c9b2ff', '#ffffff'];
     for (let i = 0; i < 14; i++) {
       const t = (i + 0.5) / 14, x = t * W, y = 158 + 2 * t * (1 - t) * 42 + Math.sin(T * 2 + i) * 1.5;
       ctx.beginPath(); ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.lineTo(x, y + 24); ctx.closePath(); fillStroke(cols[i % 5], 2, '#d9708f');
     }
-    // hanging hearts
     [[22, 160], [518, 160]].forEach(([x, y], j) => { line(x, y, x, y + 70, 2, '#fff'); for (let i = 0; i < 3; i++) { heartPath(x, y + 18 + i * 22 + Math.sin(T * 2 + i + j) * 2, 8); fillStroke('#ff7fa6', 2, '#c4527a'); } });
   } else if (lv === 2) {
-    // vines along beams
     for (let x = 0; x < W; x += 18) { ellipse(x + 9, 157 + Math.sin(x) * 3, 10, 6, x); fillStroke(x % 36 ? '#7fc46a' : '#5ead57', 2, '#3d7a3a'); }
     for (const bx of [38, 158, 278, 398, 518]) for (let i = 0; i < 4; i++) { ellipse(bx + Math.sin(i * 1.7 + T) * 3, 168 + i * 15, 8, 5, i); fillStroke(i % 2 ? '#8fd17a' : '#6bbd5e', 2, '#3d7a3a'); }
     for (const bx of [38, 278, 518]) { circle(bx, 232, 5); ctx.fillStyle = '#ff9fbf'; ctx.fill(); }
-    // butterflies
     for (let i = 0; i < 2; i++) {
       const x = 150 + i * 220 + Math.sin(T * 0.8 + i * 3) * 60, y = 250 + Math.cos(T * 1.1 + i) * 25, f = Math.abs(Math.sin(T * 12 + i)) * 0.8 + 0.2;
       ctx.fillStyle = i ? '#ffd36b' : '#ffa0c8';
       ellipse(x - 6 * f, y, 7 * f, 6); ctx.fill(); ellipse(x + 6 * f, y, 7 * f, 6); ctx.fill(); line(x, y - 5, x, y + 5, 2);
     }
   } else {
-    // lanterns
     for (const [x, len, c] of [[38, 30, '#ff6b5b'], [158, 50, '#ffb347'], [398, 50, '#ffb347'], [518, 30, '#ff6b5b']]) {
       const sw = Math.sin(T * 1.5 + x) * 2;
       line(x, 156, x + sw, 156 + len, 2, '#e2c06a');
@@ -563,7 +575,6 @@ function drawDecor(lv) {
       line(x + sw, ly - 20, x + sw, ly + 20, 1.5, 'rgba(122,42,26,.6)');
       rr(x + sw - 8, ly - 24, 16, 6, 2); fillStroke('#e2c06a', 2, '#8a6a20'); rr(x + sw - 8, ly + 18, 16, 6, 2); fillStroke('#e2c06a', 2, '#8a6a20');
     }
-    // neon sign
     const glow = 0.75 + Math.sin(T * 3) * 0.15;
     ctx.save(); ctx.shadowColor = '#ff7fd0'; ctx.shadowBlur = 18 * glow;
     rr(190, 176, 160, 44, 22); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,140,220,${glow})`; ctx.stroke();
@@ -582,8 +593,8 @@ function drawBackShelf() {
   });
 }
 function custOffset(c) {
-  if (c.state === 'enter') return (1 - easeOut(c.t / 0.45)) * 230;
-  if (c.state === 'leave') return easeIn(c.t / 0.5) * 230;
+  if (c.state === 'enter') return (1 - easeOut(c.t / 0.45)) * 260;
+  if (c.state === 'leave') return easeIn(c.t / 0.5) * 260;
   return 0;
 }
 function custMood(c) {
@@ -595,11 +606,14 @@ function drawCustomer(c) {
   const off = custOffset(c);
   const bob = c.state === 'happy' ? -Math.abs(Math.sin(c.t * 9)) * 12 : Math.sin(T * 2.5 + c.slot * 1.7) * 2.5;
   let sx = c.x; if (c.mood === 'angry' && c.moodT > 0) sx += Math.sin(T * 55) * 3;
-  drawAnimal(c.animal, sx, 548 + off + bob, custMood(c), c.blinkT < 0);
+  drawAnimal(c.animal, sx, CUST_Y + off + bob, custMood(c), c.blinkT < 0);
 }
 function drawPaws(c) {
   if (custOffset(c) > 15) return;
   for (const s of [-1, 1]) {
+    // tay áo ếch + bo tay trắng
+    rr(c.x + s * 36 - 18, 590, 36, 22, 10); fillStroke(SHIRT, 3.5);
+    rr(c.x + s * 36 - 17, 601, 34, 9, 4); fillStroke('#fbfbf4', 2.5);
     ellipse(c.x + s * 36, 616, 17, 11); fillStroke(c.animal.id === 'panda' ? '#3a2c2a' : c.animal.fur, 4);
     line(c.x + s * 36 - 4, 610, c.x + s * 36 - 4, 616, 2.5); line(c.x + s * 36 + 4, 610, c.x + s * 36 + 4, 616, 2.5);
   }
@@ -669,7 +683,7 @@ function drawNameTag(name, cx, y) {
 }
 function drawBubble(c) {
   if (c.state !== 'wait') return;
-  const bw = 150, bh = 128, by = 266;
+  const bw = 150, bh = 128, by = 250;
   let cx = c.x - 6; if (c.mood === 'angry' && c.moodT > 0) cx += Math.sin(T * 60) * 4;
   const bx = cx - bw / 2, ratio = clamp(c.p / c.maxP, 0, 1);
   ctx.save();
@@ -690,7 +704,6 @@ function drawBubble(c) {
   if (fh > 1) { rr(px + 2, by + 8 + (bh - 16 - fh), 7, fh, 3); ctx.fillStyle = ratio > 0.5 ? '#7ccf4a' : ratio > 0.25 ? '#f2c14e' : '#f06a5a'; ctx.fill(); }
   ctx.restore();
 }
-
 // ===================== HUD =====================
 function pill(x, y, w, h) { rr(x, y, w, h, h / 2); fillStroke(TH().hud, 3, '#f3d9b5'); }
 function coinIcon(x, y, r) { circle(x, y, r); fillStroke('#f8c440', 2.5, '#8a5a12'); circle(x, y, r * 0.65); ctx.lineWidth = 2; ctx.strokeStyle = '#e0a020'; ctx.stroke(); heartPath(x, y - 1, r * 0.38); ctx.fillStyle = '#d58a10'; ctx.fill(); }
@@ -737,7 +750,6 @@ function drawParts() {
     ctx.restore();
   });
 }
-
 // ===================== MODALS =====================
 function panel(x, y, w, h, title) {
   ctx.fillStyle = 'rgba(40,20,10,.55)'; ctx.fillRect(0, 0, W, H);
@@ -755,10 +767,11 @@ function button(x, y, w, h, label, color, fn, size = 22) {
 function drawTitle() {
   panel(40, 200, 460, 560, 'TIỆM TRÀ SỮA BON BON');
   ['cat', 'shiba', 'bunny'].forEach((id, i) => {
-    const a = ANIMALS.find(a => a.id === id), x = 150 + i * 120, y = 320 + Math.sin(T * 3 + i) * 4;
-    ctx.save(); ctx.translate(x, y); ctx.scale(0.62, 0.62);
+    const a = ANIMALS.find(a => a.id === id), x = 150 + i * 120, y = 308 + Math.sin(T * 3 + i) * 4;
+    ctx.save(); ctx.beginPath(); ctx.rect(40, 200, 460, 160); ctx.clip();
+    ctx.translate(x, y); ctx.scale(0.62, 0.62);
     drawAnimal(a, 0, 0, 'happy', false); ctx.restore();
-    if (a.name) drawNameTag(a.name, x, 258);
+    if (a.name) drawNameTag(a.name, x, 248);
   });
   rr(70, 360, 400, 44, 12); fillStroke('#e0a66e', 4);
   [{ base: 'thai', tops: ['pearl'] }, { base: 'matcha', tops: ['taroball', 'ice'] }, { base: 'milk', tops: ['pudding'] }].forEach((cp, i) => drawCup(150 + i * 120, 398, 0.32, cp, true));
@@ -816,7 +829,6 @@ function drawBanner() {
   text(banner.sub, 0, 24, 16, '#fff7e8', 'center', 4);
   ctx.restore();
 }
-
 // ===================== MAIN DRAW =====================
 function draw() {
   btns = [];
@@ -837,10 +849,9 @@ function draw() {
   else if (mode === 'shop') drawShop();
   else if (mode === 'summary') drawSummary();
 }
-
 // ===================== INPUT =====================
 function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-function custAt(x, y) { return customers.find(c => c && c.state === 'wait' && Math.abs(x - c.x) < 88 && y > 250 && y < 650); }
+function custAt(x, y) { return customers.find(c => c && c.state === 'wait' && Math.abs(x - c.x) < 88 && y > 240 && y < 650); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); const p = pos(e);
   for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { b.fn(); return; } }
@@ -867,7 +878,6 @@ cv.addEventListener('pointerup', e => {
   if (d.moved) { const c = custAt(p.x, p.y); if (c) serve(c); }
 });
 cv.addEventListener('pointercancel', () => drag = null);
-
 document.body.style.background = TH().page;
 // ===================== LOOP =====================
 let last = performance.now();
